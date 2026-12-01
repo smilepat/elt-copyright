@@ -16,12 +16,34 @@
 | 납본은? | ISBN 유무와 상관없이 발행일부터 30일 안에 국립중앙도서관에 2부. 안 하면 정가 10배 이하 과태료. |
 | 아마존 KDP는? | 무료판이 이미 있으면 새 번역·주석·삽화 10장 이상 중 하나가 있어야 등록 가능. 종이책 ISBN은 KDP가 무료로 줌. |
 
+## Gutenberg 저작권 판단기 (앱, v0.1)
+
+Project Gutenberg 책을 골라 가공 방식을 정하면, 나라별 판정과 해야 할 일을 알려 줍니다.
+
+1. **책 찾기**: Gutenberg 번호나 제목·저자로 찾기 (도서 7만 8천여 권 목록 내장)
+2. **사용할 부분**: 저자·번역자·편집자·삽화가별로 쓸지 고르고, 빈 사망 연도는 직접 입력
+3. **나라별 판정**: 한국·미국·영국·EU·일본·캐나다·호주. 불가면 몇 년부터 가능한지도 표시
+4. **가공 방식별 체크리스트**: 재출판, 주석판, 번역, 축약·개작, 삽화, 지문 발췌, 오디오
+5. **표기 정리 도구**: PG 머리말·꼬리말과 "Gutenberg" 표기 제거
+6. **판단 기록 내보내기**: Markdown으로 내려받아 `records/`에 보관
+
+### 앱 실행
+
+- **간단히**: `app/index.html`을 브라우저로 열고, 목록을 자동으로 못 읽으면 "목록 파일 직접 열기"에서 `app/data/pg-catalog.json.gz`를 고릅니다.
+- **웹 서버로**: 레포 폴더에서 `npx serve .` 또는 `python -m http.server` 실행 후 `http://localhost:포트/app/` 열기
+- **규칙 테스트**: `app/tests.html`을 열면 판정 규칙 46개를 검사합니다.
+- **도서 목록 갱신**: `scripts/build-catalog.js` 머리말 참고
+
 ## 문서 목록
 
 - [docs/01-public-domain-books.md](docs/01-public-domain-books.md): 저작권 만료 책 출판·판매 (한국·미국 기준, 함정)
 - [docs/02-isbn-legal-deposit-korea.md](docs/02-isbn-legal-deposit-korea.md): 한국 ISBN 발급과 납본 의무
 - [docs/03-amazon-kdp-public-domain.md](docs/03-amazon-kdp-public-domain.md): 아마존 KDP의 공공 영역 도서 규칙과 ISBN
 - [docs/04-connectedu-recommendations.md](docs/04-connectedu-recommendations.md): 커넥트에듀 적용 제안
+- [docs/05-gutenberg-guide.md](docs/05-gutenberg-guide.md): Project Gutenberg 텍스트 이용 지침 (상표, 머리말·꼬리말, 미국 밖 이용)
+- [docs/06-country-terms.md](docs/06-country-terms.md): 나라별 보호기간 표와 계산법
+- [ROADMAP.md](ROADMAP.md): 발전 계획 (남의 책 가공 + 내가 쓰는 책)
+- [records/](records/): 책별 판단 기록
 - [SOURCES.md](SOURCES.md): 출처 모음
 
 ## 업데이트 규칙

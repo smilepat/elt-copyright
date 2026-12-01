@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gutenberg 저작권 판단기 v0.1 | elt-copyright</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Gutenberg 저작권 판단기 <small>v0.1</small></h1>
+  <p class="sub">Project Gutenberg 책을 가져와 가공·판매할 때, 나라별로 써도 되는지와 해야 할 일을 정리합니다.</p>
+  <p class="warn">일반 기준에 따른 1차 판단이며 법률 자문이 아닙니다. 크게 출판할 책은 전문가 확인을 받으세요.</p>
+</header>
+
+<main>
+  <section id="s-find" class="card">
+    <h2>1. 책 찾기</h2>
+    <div class="row">
+      <input id="q" type="search" placeholder="Gutenberg 번호(예: 1342) 또는 제목·저자 (예: austen pride)" autocomplete="off">
+      <button id="btn-search">찾기</button>
+    </div>
+    <p id="catalog-status" class="muted">도서 목록을 불러오는 중...</p>
+    <p id="catalog-pick" class="small hidden">목록 파일 직접 열기: <input type="file" id="catalog-file" accept=".gz,.json"></p>
+    <ol id="results" class="results"></ol>
+  </section>
+
+  <section id="s-book" class="card hidden">
+    <h2>2. 책 정보와 사용할 부분</h2>
+    <div id="book-head"></div>
+    <div class="grid2">
+      <label>출간 예정 연도(판단 기준)
+        <input id="year" type="number" min="2000" max="2100">
+      </label>
+      <label>최초 출판 연도 (무명 저작물일 때 입력)
+        <input id="pubyear" type="number" min="-3000" max="2100" placeholder="모르면 비워 두기">
+      </label>
+      <label>미국 저작권 상태 (PG 책 페이지의 Copyright Status)
+        <select id="uscopy">
+          <option value="">모름: PG 책 대부분은 제한 없음</option>
+          <option value="false">Public domain in the USA (제한 없음)</option>
+          <option value="true">Copyrighted (허락받은 저작권 책)</option>
+        </select>
+        <span id="gutendex-status" class="muted small"></span>
+      </label>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="use-editorial"> PG 텍스트의 서문·주석·편집 내용도 함께 씀</label>
+      <label><input type="checkbox" id="use-art"> 원본 삽화·사진도 함께 씀</label>
+    </div>
+    <table id="people" class="tbl">
+      <thead><tr><th>사용</th><th>이름</th><th>역할</th><th>생몰 연도(목록)</th><th>사망 연도 직접 입력</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="muted small">사망 연도가 비었거나 틀리면 위키백과 등에서 확인해 직접 입력하세요. 직접 입력한 값이 우선합니다.</p>
+  </section>
+
+  <section id="s-judge" class="card hidden">
+    <h2>3. 나라별 판정</h2>
+    <table id="judge" class="tbl">
+      <thead><tr><th>나라</th><th>판정</th><th>이유</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <details class="small"><summary>나라별 기준 보기</summary><ul id="rules-list"></ul></details>
+  </section>
+
+  <section id="s-process" class="card hidden">
+    <h2>4. 어떻게 가공하나요?</h2>
+    <div id="process-opts" class="toggles"></div>
+    <div id="guidance"></div>
+  </section>
+
+  <section id="s-clean" class="card hidden">
+    <h2>5. Gutenberg 표기 정리 도구</h2>
+    <p class="small">PG에서 받은 .txt를 넣으면 머리말·꼬리말(라이선스)을 잘라 내고, "Gutenberg"가 남은 줄을 보여 줍니다. 팔 때 PG 표기가 남아 있으면 상표 사용료(이익의 20%) 대상입니다.</p>
+    <div class="row">
+      <input type="file" id="txtfile" accept=".txt,text/plain">
+      <label class="small"><input type="checkbox" id="drop-flagged"> "Gutenberg"·"pgdp" 언급 줄도 지우기</label>
+      <button id="btn-clean">정리하기</button>
+    </div>
+    <textarea id="rawtext" rows="6" placeholder="또는 여기에 텍스트를 붙여 넣기"></textarea>
+    <div id="clean-result" class="small"></div>
+  </section>
+
+  <section id="s-report" class="card hidden">
+    <h2>6. 판단 기록 내보내기</h2>
+    <p class="small">출판 근거로 보관하세요. 레포의 <code>records/</code> 폴더에 <code>PG-번호_제목.md</code>로 저장하는 것을 권장합니다.</p>
+    <div class="row">
+      <button id="btn-copy">복사</button>
+      <button id="btn-download">.md 내려받기</button>
+    </div>
+    <textarea id="report" rows="14" readonly></textarea>
+  </section>
+</main>
+
+<footer class="muted small">
+  <p>데이터: Project Gutenberg 도서 목록(<span id="catalog-built">-</span> 기준). 미국 저작권 상태는 Gutendex API로 자동 확인을 시도합니다.</p>
+  <p>지침 문서: <code>docs/</code> 폴더, 계획: <code>ROADMAP.md</code></p>
+</footer>
+
+<script src="rules.js"></script>
+<script src="guidance.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

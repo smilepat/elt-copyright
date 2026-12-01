@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>판단 규칙 테스트 | elt-copyright</title>
+<style>body{font:14px/1.5 sans-serif;margin:24px}.pass{color:#0f7b3f}.fail{color:#b42318;font-weight:700}</style></head>
+<body>
+<h1>판단 규칙 테스트</h1>
+<p id="summary"></p>
+<ol id="out"></ol>
+<script src="rules.js"></script>
+<script>
+(function () {
+  const R = window.EltRules;
+  const results = [];
+  function eq(name, got, want) { results.push({ name, ok: JSON.stringify(got) === JSON.stringify(want), got, want }); }
+  function judge(authors, Y, opts) {
+    const people = R.parseAuthors(authors).map(p => ({ ...p, use: p.group === 'core' }));
+    const js = R.judgeBook(people, Y, opts || {});
+    const o = {}; js.forEach(j => o[j.code] = j.status); return o;
+  }
+
+  // 기준 연도
+  eq('KR 2026 기준 1962', R.cutoffYear('KR', 2026), 1962);
+  eq('KR 2034 기준 1963', R.cutoffYear('KR', 2034), 1963);
+  eq('JP 2026 기준 1967', R.cutoffYear('JP', 2026), 1967);
+  eq('CA 2026 기준 1971', R.cutoffYear('CA', 2026), 1971);
+  eq('AU 2026 기준 1955', R.cutoffYear('AU', 2026), 1955);
+  eq('UK 2026 기준 1955', R.cutoffYear('UK', 2026), 1955);
+  eq('UK 2027 기준 1956', R.cutoffYear('UK', 2027), 1956);
+
+  // 이름·연도 해석
+  const t = R.parsePerson('Tolstoy, Leo, graf, 1828-1910');
+  eq('톨스토이 이름', t.name, 'Tolstoy, Leo, graf'); eq('톨스토이 사망', t.death, 1910); eq('톨스토이 역할', t.group, 'core');
+  const m = R.parsePerson('Maude, Louise, 1855-1939 [Translator]');
+  eq('번역자 역할', [m.role, m.group, m.death], ['Translator', 'core', 1939]);
+  eq('삽화가 그룹', R.parsePerson('Tenniel, John, 1820-1914 [Illustrator]').group, 'art');
+  eq('기원전', R.parsePerson('Homer, 751? BCE-651? BCE').death, -651);
+  eq('활동 세기', R.parsePerson('Smith, John, active 17th century').active, 1700);
+  const alive = R.parsePerson('Doe, Jane, 1900-');
+  eq('사망 미상', [alive.birth, alive.death], [1900, null]);
+  eq('추정 사망', R.parsePerson('Poe, Edgar, 1809?-1849?').deathApprox, true);
+  eq('무명', R.parsePerson('Anonymous').anonymous, true);
+
+  // 책 판정 (2026 기준)
+  const all = s => ({ KR: s, US: 'likely', UK: s, EU: s, JP: s, CA: s, AU: s });
+  eq('오스틴', judge('Austen, Jane, 1775-1817', 2026), all('ok'));
+  eq('전쟁과 평화(번역 포함)', judge('Tolstoy, Leo, graf, 1828-1910; Maude, Aylmer, 1858-1938 [Translator]; Maude, Louise, 1855-1939 [Translator]', 2026), all('ok'));
+  eq('피츠제럴드 1940', judge('Fitzgerald, F. Scott (Francis Scott), 1896-1940', 2026), all('ok'));
+  eq('헤밍웨이 1961', judge('Hemingway, Ernest, 1899-1961', 2026), { KR: 'ok', US: 'likely', UK: 'no', EU: 'no', JP: 'ok', CA: 'ok', AU: 'no' });
+  eq('크리스티 1976', judge('Christie, Agatha, 1890-1976', 2026), { KR: 'no', US: 'likely', UK: 'no', EU: 'no', JP: 'no', CA: 'no', AU: 'no' });
+  eq('밀른 1956 (2026)', judge('Milne, A. A. (Alan Alexander), 1882-1956', 2026).UK, 'no');
+  eq('밀른 1956 (2027)', judge('Milne, A. A. (Alan Alexander), 1882-1956', 2027).UK, 'ok');
+  eq('일본 1968 사망', judge('X, Y, 1900-1968', 2026).JP, 'no');
+  eq('캐나다 1971 사망', judge('X, Y, 1900-1971', 2026).CA, 'ok');
+  eq('캐나다 1972 사망', judge('X, Y, 1900-1972', 2026).CA, 'no');
+  eq('한국 1963 사망 (2034)', judge('X, Y, 1900-1963', 2034).KR, 'ok');
+  eq('원작 만료+번역자 보호', judge('Dumas, Alexandre, 1802-1870; Kim, A, 1920-1990 [Translator]', 2026).KR, 'no');
+  eq('삽화가는 기본 제외', judge('Carroll, Lewis, 1832-1898; Later, Artist, 1900-1990 [Illustrator]', 2026).KR, 'ok');
+  eq('무명, 출판연도 없음', judge('Anonymous', 2026).KR, 'check');
+  eq('무명, 1900년 출판', judge('Anonymous', 2026, { pubYear: 1900 }).KR, 'ok');
+  eq('출생만 1840', judge('Old, Writer, 1840-', 2026).KR, 'likely');
+  eq('출생만 1900', judge('New, Writer, 1900-', 2026).KR, 'check');
+  eq('미국: 저작권 책', judge('Austen, Jane, 1775-1817', 2026, { pgCopyright: true }).US, 'no');
+  eq('미국: 제한 없음', judge('Austen, Jane, 1775-1817', 2026, { pgCopyright: false }).US, 'ok');
+  eq('저자 정보 없음', judge('', 2026).KR, 'check');
+
+  // 보호 중인 저자 + 사망 연도 모르는 번역자: 날짜 단정 금지, 이유에 번역자 포함
+  const mix = R.parseAuthors('Christie, Agatha, 1890-1976; Who, Translator, 1950- [Translator]').map(p => ({ ...p, use: true }));
+  const mixUK = R.judgeBook(mix, 2026, {}).find(j => j.code === 'UK');
+  eq('불가+미상: 판정 불가', mixUK.status, 'no');
+  eq('불가+미상: 날짜 없음', mixUK.freeFrom, null);
+  eq('불가+미상: 이유에 번역자', mixUK.reason.includes('Who, Translator') && mixUK.reason.includes('Christie'), true);
+  const onlyNo = R.parseAuthors('Christie, Agatha, 1890-1976').map(p => ({ ...p, use: true }));
+  eq('불가만: 날짜 2047', R.judgeBook(onlyNo, 2026, {}).find(j => j.code === 'UK').freeFrom, 2047);
+
+  // 사망 연도 직접 입력
+  const ppl = R.parseAuthors('New, Writer, 1900-').map(p => ({ ...p, use: true, deathOverride: 1950 }));
+  eq('직접 입력 1950', R.judgeBook(ppl, 2026, {}).find(j => j.code === 'KR').status, 'ok');
+
+  // PG 표기 정리
+  const sample = 'The Project Gutenberg eBook of Test\nlicense text\n*** START OF THE PROJECT GUTENBERG EBOOK TEST ***\n\nChapter 1\nHello world.\nProduced by Someone at pgdp.net\n*** END OF THE PROJECT GUTENBERG EBOOK TEST ***\nfooter license';
+  const c1 = R.cleanGutenberg(sample);
+  eq('머리말·꼬리말 제거', [c1.removedHeader, c1.removedFooter], [true, true]);
+  eq('본문 남김', c1.clean.includes('Hello world.') && !c1.clean.includes('license'), true);
+  eq('검토할 줄', c1.flagged.length, 1);
+  eq('검토 줄 지우기', R.cleanGutenberg(sample, { dropFlagged: true }).clean.includes('pgdp'), false);
+
+  const pass = results.filter(r => r.ok).length;
+  document.getElementById('summary').innerHTML = `<b>${pass}/${results.length} 통과</b>`;
+  document.getElementById('out').innerHTML = results.map(r => `<li class="${r.ok ? 'pass' : 'fail'}">${r.ok ? '통과' : '실패'}: ${r.name}${r.ok ? '' : ` (결과 ${JSON.stringify(r.got)}, 기대 ${JSON.stringify(r.want)})`}</li>`).join('');
+  window.__TEST_RESULT__ = { pass, total: results.length };
+})();
+</script>
+</body>
+</html>
