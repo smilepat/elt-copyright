@@ -27,6 +27,23 @@
 - 국립중앙도서관 납본 수집 지침: https://www.nl.go.kr/seoji/resource/form/user/napbon/book/online/library_guide.pdf
 - 디마툴즈, ISBN 발급 신청 방법과 납본 (과태료 등 정리): https://dima.tools/gov_links/isbn-issue
 
+## Project Gutenberg
+
+- License: https://www.gutenberg.org/policy/license
+- Permission How-to (상표 사용료, 미국 밖 이용): https://www.gutenberg.org/policy/permission.html
+- PGLAF Cease and Desist (표기 제거 시 상표 규정 피함): https://cand.pglaf.org/
+- No Cost, or Freedom?: https://www.gutenberg.org/about/background/free_ebook.html
+- 상표 사용료 20% 정리(독일어): https://www.gutenberg.net/license
+- 도서 목록(앱 데이터 원본): https://gutenberg.pglaf.org/cache/epub/feeds/pg_catalog.csv
+- Gutendex API: https://gutendex.com/
+
+## 나라별 보호기간
+
+- 일본 文化庁 FAQ (2018 연장): https://www.bunka.go.jp/english/policy/copyright/pdf/93468601_03.pdf
+- 캐나다 CIPO A guide to copyright (2022 연장): https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/guide-copyright
+- 호주 Attorney-General's Department Duration of copyright: https://www.ag.gov.au/sites/default/files/2025-08/duration-of-copyright-table_1.pdf
+- 호주 National Library of Australia: https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last
+
 ## 아마존 KDP
 
 - KDP, Publishing Public Domain Content: https://kdp.amazon.com/help/topic/G200743940
