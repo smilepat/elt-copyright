@@ -14,7 +14,7 @@ pc: Aside
 
 - 기본 문서 4개 + 출처 모음 (2026-12-01, main)
 - v0.1 Gutenberg 저작권 판단 앱, docs/05·06, ROADMAP (가지 `feat/gutenberg-checker-20261201`, PR 검토 대기)
-  - 규칙 테스트 42/42 통과, 실제 책(#61085 In our time, #863 Styles, #2600 War and Peace)으로 화면 확인
+  - 규칙 테스트 46/46 통과, 실제 책(#61085 In our time, #863 Styles, #2600 War and Peace)으로 화면 확인
 
 ## 다음 할 일 후보
 

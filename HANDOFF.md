@@ -5,7 +5,7 @@
 - 한 일:
   - `app/`: Gutenberg 저작권 판단기 v0.1 (정적 웹앱, 서버 불필요). 도서 검색, 사람별·나라별 판정, 가공 방식별 체크리스트, PG 표기 정리 도구, 판단 기록 Markdown 내보내기
   - `app/data/pg-catalog.json.gz`: PG 공식 목록(2026-12-01, Text 78,518권)을 압축한 것. `scripts/build-catalog.js`로 다시 만들 수 있음
-  - `app/tests.html`: 판정 규칙 테스트 42개 (모두 통과)
+  - `app/tests.html`: 판정 규칙 테스트 46개 (모두 통과)
   - `ROADMAP.md`, `docs/05-gutenberg-guide.md`, `docs/06-country-terms.md`, `records/README.md`, 루트 `index.html`(app으로 이동)
 - 남은 일: STATUS.md의 "다음 할 일 후보"
 - 주의할 점:
