@@ -63,6 +63,15 @@
   eq('미국: 제한 없음', judge('Austen, Jane, 1775-1817', 2026, { pgCopyright: false }).US, 'ok');
   eq('저자 정보 없음', judge('', 2026).KR, 'check');
 
+  // 보호 중인 저자 + 사망 연도 모르는 번역자: 날짜 단정 금지, 이유에 번역자 포함
+  const mix = R.parseAuthors('Christie, Agatha, 1890-1976; Who, Translator, 1950- [Translator]').map(p => ({ ...p, use: true }));
+  const mixUK = R.judgeBook(mix, 2026, {}).find(j => j.code === 'UK');
+  eq('불가+미상: 판정 불가', mixUK.status, 'no');
+  eq('불가+미상: 날짜 없음', mixUK.freeFrom, null);
+  eq('불가+미상: 이유에 번역자', mixUK.reason.includes('Who, Translator') && mixUK.reason.includes('Christie'), true);
+  const onlyNo = R.parseAuthors('Christie, Agatha, 1890-1976').map(p => ({ ...p, use: true }));
+  eq('불가만: 날짜 2047', R.judgeBook(onlyNo, 2026, {}).find(j => j.code === 'UK').freeFrom, 2047);
+
   // 사망 연도 직접 입력
   const ppl = R.parseAuthors('New, Writer, 1900-').map(p => ({ ...p, use: true, deathOverride: 1950 }));
   eq('직접 입력 1950', R.judgeBook(ppl, 2026, {}).find(j => j.code === 'KR').status, 'ok');

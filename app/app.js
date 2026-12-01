@@ -82,6 +82,9 @@
     state.pubYear = null; $('#pubyear').value = '';
     state.pgCopyright = null; $('#uscopy').value = '';
     $('#use-editorial').checked = false; $('#use-art').checked = false;
+    // 앞 책의 표기 정리 결과가 새 책 기록에 섞이지 않게 초기화
+    state.clean = null;
+    $('#rawtext').value = ''; $('#txtfile').value = ''; $('#clean-result').innerHTML = '';
     ['#s-book', '#s-judge', '#s-process', '#s-clean', '#s-report'].forEach(s => $(s).classList.remove('hidden'));
     const bk = state.book;
     const translated = state.people.some(p => p.role === 'Translator');

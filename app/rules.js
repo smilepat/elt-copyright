@@ -177,11 +177,16 @@
       }
       const details = used.map(p => ({ person: p, ...personStatus(p, c.code, Y, opts) }));
       const w = worst(details);
-      const blockers = details.filter(d => d.status === w.status && w.status !== 'ok');
+      // 불가·확인 필요는 모두 이유에 남긴다 (불가가 있어도 확인 필요한 사람을 숨기지 않음)
+      const blockers = details.filter(d => d.status === 'no' || d.status === 'check')
+        .sort((a, b) => STATUS[b.status].rank - STATUS[a.status].rank);
       let reason;
       if (w.status === 'ok') reason = `사용하는 모든 사람의 권리 만료 (기준: ${cutoffYear(c.code, Y)}년까지 사망)`;
+      else if (!blockers.length) reason = details.filter(d => d.status === 'likely').map(d => `${d.person.name}(${d.person.roleKo}): ${d.reason}`).join(' / ');
       else reason = blockers.map(d => `${d.person.name}(${d.person.roleKo}): ${d.reason}`).join(' / ');
-      const freeFrom = details.reduce((m, d) => (d.freeFrom && d.freeFrom > m ? d.freeFrom : m), 0) || null;
+      // 확인이 필요한 사람이 있으면 '몇 년부터 가능'을 단정하지 않는다
+      const hasUnknown = details.some(d => d.status === 'check');
+      const freeFrom = hasUnknown ? null : (details.reduce((m, d) => (d.freeFrom && d.freeFrom > m ? d.freeFrom : m), 0) || null);
       return { code: c.code, name: c.name, cutoff: cutoffYear(c.code, Y), status: w.status, reason, details, freeFrom };
     });
   }
