@@ -1,5 +1,15 @@
 # HANDOFF
 
+## 2026-12-01 저녁 (Aside) - main 병합, Vercel 배포
+
+- 한 일:
+  - Codex 리뷰 2건 반영 후 PR #1 main 병합 (확인 필요한 사람이 있으면 '몇 년부터 가능' 단정 안 함, 책 바꿀 때 표기 정리 결과 초기화). 테스트 46/46
+  - Vercel 배포: https://elt-copyright.vercel.app/ (팀 prompt-improvement-DM-PAT, 프리셋 Other). main에 올리면 자동 배포
+  - `vercel.json`: 검색 차단(X-Robots-Tag noindex), 목록 파일 캐시. `.vercelignore`: HANDOFF·STATUS·ROADMAP·records·scripts 배포 제외
+- 주의할 점: Vercel이 프로젝트 만들 때 이메일 본인 확인 코드를 요구함. 2단계 인증 설정 안내는 "하루 뒤 알림"으로 닫아 둠(사용자가 직접 설정 권장)
+- 지금 가지: main (기능 가지 `feat/gutenberg-checker-20261201`는 남겨 둠)
+- 열린 PR: 없음
+
 ## 2026-12-01 오후 (Aside) - v0.1 Gutenberg 판단 앱
 
 - 한 일:
