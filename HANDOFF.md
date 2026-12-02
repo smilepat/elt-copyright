@@ -1,5 +1,22 @@
 # HANDOFF
 
+## 2026-12-02 오후 (Aside) - v0.3 책 전체 검증 분류기 PR #3, 파이프라인 PR #6
+
+- 사용자 요청: "책을 만들 때 파이프라인을 끝까지 통과하도록 해주고, 마지막에 국가별 저작권을 확인해주는 검증분류기를 만들어줘"
+- 한 일:
+  - 이 레포 PR #3 (`feat/book-verify-20261202`): `lib/verify.mjs`(분류기), `bin/verify.mjs`(명령), `test/verify.test.mjs`, `examples/sources.example.json`, `docs/08-book-verify.md`. 버전 0.3
+  - smilepat/elt-book-pipeline PR #6 (`feat/rights-check-20261202`): `lib/rights.mjs`, `lib/rights-cli.mjs`, 9단계 검사 `rights_verified`, `book.mjs rights` 명령, 대장 틀, `docs/RIGHTS.md`, 스킬 안내. 새로 `init` 하는 교재만 받고 기존 교재 4종에는 요구하지 않음
+  - Codex 리뷰 3건 반영: 불완전한 CC 표기, 숫자가 아닌 연도(이 레포), 나라 이름 부분 일치(파이프라인)
+  - 파이프라인 사본에서 시범 교재를 명령으로 돌려 막히는 경우와 통과하는 경우를 확인
+- 남은 일: 두 PR 병합(사용자 확인 뒤, 같이). STATUS.md "다음 할 일 후보"
+- 주의할 점:
+  - **분류 규칙은 이 레포에만 둔다.** 파이프라인은 결과 파일만 읽는다. 결과 형식(`elt-copyright.report/1`)의 칸 이름을 바꾸면 파이프라인 `lib/rights.mjs` 도 함께 고쳐야 한다 (읽는 칸: schema, sources_sha256, judge_year, sell_countries, problems, verdict.status, countries.<코드>.name, sources[].id·countries.<코드>.status·reason). 지문 계산(`sha256Text`: BOM 제거, CRLF→LF)도 두 레포가 같아야 한다
+  - 파이프라인은 이 레포를 `ELT_REPOS_DIR`(없으면 홈 폴더)/elt-copyright 에서 찾는다. 다른 PC는 이 레포를 받아 둬야 `rights verify` 가 돈다
+  - Aside 샌드박스에서는 파이프라인의 `test/print.test.mjs`, `test/art-report.test.mjs` 를 돌리지 못함(자식 프로세스). 병합 전 다른 PC에서 `node --test`
+  - 웹 앱 화면은 바뀌지 않음(버전 표시만). 대장을 웹에서 적는 화면은 없음
+- 지금 가지: main (열린 가지 `feat/book-verify-20261202`)
+- 열린 PR: #3 https://github.com/smilepat/elt-copyright/pull/3 , 짝 PR https://github.com/smilepat/elt-book-pipeline/pull/6
+
 ## 2026-12-02 낮 (Aside) - PR #2 병합, 운영 배포 확인
 
 - 한 일: 사용자 "병합해" 뒤 PR #2 를 main 에 병합. main 18개 파일이 로컬과 같음. 운영 주소 https://elt-copyright.vercel.app/ 가 v0.2 로 바뀌고 테스트 80/80
