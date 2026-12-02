@@ -255,7 +255,7 @@
     return { clean, removedHeader, removedFooter, flagged, remaining };
   }
 
-  const VERSION = '0.2';
+  const VERSION = '0.3';
   const api = { VERSION, COUNTRIES, ROLE_GROUP, ROLE_KO, GROUP_KO, STATUS, parsePerson, parseAuthors, termOf, cutoffYear, personStatus, usStatus, judgeBook, overall, cleanGutenberg };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.EltRules = api;

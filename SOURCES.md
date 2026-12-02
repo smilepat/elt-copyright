@@ -55,6 +55,10 @@
 - 태국 Copyright Act B.E. 2537 제19조: https://www.ipthailand.go.th/images/26669/2566/laws/COPYRIGHT%20ACT%20B.E.%202537%20(1994).pdf
 - 필리핀 IPOPHL Copyright Reference Book 2021, Sec. 213: https://ilaw.ipophil.gov.ph/pluginfile.php/150/mod_resource/content/2/Copyright%20Reference%20Book%202021.pdf
 
+## 라이선스 조건 (2026-12-02 추가)
+
+- 크리에이티브 커먼즈 라이선스: https://creativecommons.org/licenses/
+
 ## 교재 파이프라인
 
 - smilepat/elt-book-pipeline (비공개): `pipeline/stages.json`, `lib/checks.mjs`, `templates/07-gaps/GAPS.md`, `CLAUDE.md` 를 2026-12-02 에 읽음

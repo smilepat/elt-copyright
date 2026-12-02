@@ -16,7 +16,21 @@
 | 납본은? | ISBN 유무와 상관없이 발행일부터 30일 안에 국립중앙도서관에 2부. 안 하면 정가 10배 이하 과태료. |
 | 아마존 KDP는? | 무료판이 이미 있으면 새 번역·주석·삽화 10장 이상 중 하나가 있어야 등록 가능. 종이책 ISBN은 KDP가 무료로 줌. |
 
-## Gutenberg 저작권 판단기 (앱, v0.2)
+## 책 전체 검증 분류기 (v0.3)
+
+책에 들어가는 지문·그림·음원을 **출처 대장**에 한 줄씩 적으면, 자료마다 나라별로 가능 / 가능(추정) / 확인 필요 / 불가로 나누고 판매국 종합 판정을 냅니다.
+
+```
+node bin/verify.mjs examples/sources.example.json          # 예시 대장 검증
+node bin/verify.mjs <대장.json> --out <폴더>                # rights_report.json 과 RIGHTS.md 저장
+```
+
+- 다루는 출처 7가지: 직접 만든 것, Project Gutenberg 원문, 저작권이 끝난 다른 저작물, 사거나 허락받은 것, 크리에이티브 커먼즈, AI 로 만든 것, 인용
+- 원칙: 모르면 "확인 필요". 증빙이 없으면 "가능"으로 올리지 않음
+- 교재 파이프라인(`smilepat/elt-book-pipeline`)의 9단계 검사 `rights_verified` 가 이 결과를 읽어, 불가·확인 필요가 있으면 통과를 막습니다. 파이프라인에서는 `node bin/book.mjs rights <교재> verify`
+- 대장 적는 법과 분류 규칙: [docs/08-book-verify.md](docs/08-book-verify.md)
+
+## Gutenberg 저작권 판단기 (앱, v0.3)
 
 바로 쓰기: <https://elt-copyright.vercel.app/>
 
@@ -52,7 +66,7 @@ node bin/check.mjs --help
 
 - **간단히**: `app/index.html`을 브라우저로 열고, 목록을 자동으로 못 읽으면 "목록 파일 직접 열기"에서 `app/data/pg-catalog.json.gz`를 고릅니다.
 - **웹 서버로**: 레포 폴더에서 `npx serve .` 또는 `python -m http.server` 실행 후 `http://localhost:포트/app/` 열기
-- **테스트**: `app/tests.html`을 열면 판정 규칙과 기록 형식 80개를 검사합니다. 터미널 명령은 `node --test` (13개).
+- **테스트**: `app/tests.html`을 열면 판정 규칙과 기록 형식 80개를 검사합니다. 터미널 명령과 검증 분류기는 `node --test` (27개: `test/check.test.mjs` 13, `test/verify.test.mjs` 14).
 - **도서 목록 갱신**: `scripts/build-catalog.js` 머리말 참고
 
 ## 문서 목록
@@ -64,6 +78,7 @@ node bin/check.mjs --help
 - [docs/05-gutenberg-guide.md](docs/05-gutenberg-guide.md): Project Gutenberg 텍스트 이용 지침 (상표, 머리말·꼬리말, 미국 밖 이용)
 - [docs/06-country-terms.md](docs/06-country-terms.md): 나라별 보호기간 표와 계산법 (15곳)
 - [docs/07-pipeline-link.md](docs/07-pipeline-link.md): 교재 파이프라인(elt-book-pipeline)과 연결하기, 판단 기록 형식
+- [docs/08-book-verify.md](docs/08-book-verify.md): 책 전체 검증 (출처 대장 적는 법, 출처별 분류 규칙, 파이프라인 9단계 검사)
 - [ROADMAP.md](ROADMAP.md): 발전 계획 (남의 책 가공 + 내가 쓰는 책)
 - [records/](records/): 책별 판단 기록
 - [SOURCES.md](SOURCES.md): 출처 모음
