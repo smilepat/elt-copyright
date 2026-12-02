@@ -1,13 +1,14 @@
 /*
- * elt-copyright / Gutenberg 저작권 판단 규칙 (v0.1)
- * 순수 함수만 둔다. 화면(app.js)과 테스트(tests.html)가 함께 쓴다.
+ * elt-copyright / Gutenberg 저작권 판단 규칙 (v0.2)
+ * 순수 함수만 둔다. 화면(app.js), 테스트(tests.html), 터미널 명령(bin/check.mjs)이 함께 쓴다.
  * 법률 자문이 아니라 일반 기준에 따른 1차 판단이다.
  */
 (function (global) {
   'use strict';
 
   // 나라별 기준. base = 보호기간 연장 때 이미 만료돼 다시 살아나지 않는 마지막 사망 연도.
-  // 일반 규칙은 사후 70년 (사망 다음 해 1월 1일부터 계산) => 기준 연도 Y에 사망 연도 <= Y-71 이면 만료.
+  // 일반 규칙은 사후 N년 (사망 다음 해 1월 1일부터 계산) => 기준 연도 Y에 사망 연도 <= Y-(N+1) 이면 만료.
+  // term = N (없으면 70). region = 화면에서 묶어 보여 주는 갈래.
   const COUNTRIES = [
     { code: 'KR', name: '한국', base: 1962,
       rule: '사후 70년. 2013-07-01 연장 전에 끝난 권리는 되살아나지 않아 1962년까지 사망한 저자는 만료.' },
@@ -21,8 +22,29 @@
     { code: 'CA', name: '캐나다', base: 1971,
       rule: '사후 70년(2022-12-30 연장). 연장 전에 끝난 권리는 되살아나지 않음.' },
     { code: 'AU', name: '호주', base: 1954,
-      rule: '사후 70년(2005 연장). 1955년 1월 1일 이전 사망 저자는 만료.' }
+      rule: '사후 70년(2005 연장). 1955년 1월 1일 이전 사망 저자는 만료.' },
+    { code: 'CN', name: '중국', term: 50, region: 'asia',
+      rule: '사후 50년 (저작권법 제23조, 사망 후 50년째 해 12월 31일까지).' },
+    { code: 'TW', name: '대만', term: 50, region: 'asia',
+      rule: '사후 50년 (저작권법 제30조). 사후 40~50년 사이 처음 공표된 작품은 공표 후 10년.' },
+    { code: 'HK', name: '홍콩', term: 50, region: 'asia',
+      rule: '사후 50년 (Copyright Ordinance 제17조).' },
+    { code: 'VN', name: '베트남', term: 50, anonTerm: 75, region: 'asia',
+      rule: '사후 50년. 무명 저작물은 공표 후 75년.' },
+    { code: 'SG', name: '싱가포르', term: 70, region: 'asia',
+      rule: '사후 70년. 사후에 처음 출판된 작품은 출판 후 70년.' },
+    { code: 'IN', name: '인도', term: 60, region: 'asia',
+      rule: '사후 60년 (Copyright Act 제22조, 사망 다음 해부터 계산).' },
+    { code: 'TH', name: '태국', term: 50, region: 'asia',
+      rule: '사후 50년 (Copyright Act 제19조). 저자 사망 뒤 처음 출판된 작품은 출판 후 50년.' },
+    { code: 'PH', name: '필리핀', term: 50, region: 'asia',
+      rule: '사후 50년 (IP Code 제213조).' }
   ];
+
+  function termOf(code) {
+    const c = COUNTRIES.find(x => x.code === code);
+    return c && c.term ? c.term : 70;
+  }
 
   const ROLE_GROUP = {
     '(author)': 'core', 'Dubious author': 'core', 'Translator': 'core', 'Adapter': 'core',
@@ -116,8 +138,8 @@
   function cutoffYear(code, Y) {
     const c = COUNTRIES.find(x => x.code === code);
     if (!c || c.special) return null;
-    const life70 = Y - 71;
-    return c.base != null ? Math.max(c.base, life70) : life70;
+    const lifeN = Y - (termOf(code) + 1);
+    return c.base != null ? Math.max(c.base, lifeN) : lifeN;
   }
 
   // 한 사람에 대한 한 나라 판정
@@ -125,19 +147,25 @@
     opts = opts || {};
     if (code === 'US') return usStatus(opts.pgCopyright);
     const cut = cutoffYear(code, Y);
+    const term = termOf(code);
     const death = (p.deathOverride != null && p.deathOverride !== '') ? Number(p.deathOverride) : p.death;
     if (death != null && !Number.isNaN(death)) {
       if (p.deathApprox && p.deathOverride == null && Math.abs(death - cut) <= 2) {
         return { status: 'check', reason: `사망 연도가 추정(${death}?)이고 기준(${cut})과 가까움` };
       }
       if (death <= cut) return { status: 'ok', reason: `${death}년 사망, 기준 ${cut}년 이전` };
-      return { status: 'no', reason: `${death}년 사망, ${death + 70}년 말까지 보호 (${death + 71}년부터 가능)`, freeFrom: death + 71 };
+      return { status: 'no', reason: `${death}년 사망, ${death + term}년 말까지 보호 (${death + term + 1}년부터 가능)`, freeFrom: death + term + 1 };
     }
     if (p.anonymous) {
       const pub = opts.pubYear ? Number(opts.pubYear) : null;
       if (pub) {
-        if (pub <= cut) return { status: 'ok', reason: `무명 저작물, ${pub}년 공표, 기준 ${cut}년 이전` };
-        return { status: 'no', reason: `무명 저작물, ${pub}년 공표, ${pub + 71}년부터 가능`, freeFrom: pub + 71 };
+        // 무명 저작물은 공표 연도로 센다. 나라에 따라 연수가 다르다(anonTerm). 연장 전 고정 연도(base)도 같이 본다.
+        const c = COUNTRIES.find(x => x.code === code);
+        const aTerm = c.anonTerm || term;
+        const lifeN = Y - (aTerm + 1);
+        const aCut = c.base != null ? Math.max(c.base, lifeN) : lifeN;
+        if (pub <= aCut) return { status: 'ok', reason: `무명 저작물, ${pub}년 공표, 기준 ${aCut}년 이전` };
+        return { status: 'no', reason: `무명 저작물, ${pub}년 공표, ${pub + aTerm + 1}년부터 가능`, freeFrom: pub + aTerm + 1 };
       }
       return { status: 'check', reason: '무명·미상 저작물: 최초 출판 연도를 입력하세요' };
     }
@@ -191,6 +219,19 @@
     });
   }
 
+  // 판매할 나라들만 모아 종합 판정. js = judgeBook 결과, sell = 나라 코드 배열
+  function overall(js, sell) {
+    const picked = js.filter(j => sell.includes(j.code));
+    const by = { ok: [], likely: [], check: [], no: [] };
+    picked.forEach(j => by[j.status].push(j.code));
+    let status = 'ok';
+    if (!picked.length) status = 'check';
+    else if (by.no.length) status = 'no';
+    else if (by.check.length) status = 'check';
+    else if (by.likely.length) status = 'likely';
+    return { status, ...by, sell: picked.map(j => j.code) };
+  }
+
   // Project Gutenberg 머리말·꼬리말과 상표 표기 정리
   function cleanGutenberg(text, opts) {
     opts = opts || {};
@@ -214,7 +255,8 @@
     return { clean, removedHeader, removedFooter, flagged, remaining };
   }
 
-  const api = { COUNTRIES, ROLE_GROUP, ROLE_KO, GROUP_KO, STATUS, parsePerson, parseAuthors, cutoffYear, personStatus, usStatus, judgeBook, cleanGutenberg };
+  const VERSION = '0.2';
+  const api = { VERSION, COUNTRIES, ROLE_GROUP, ROLE_KO, GROUP_KO, STATUS, parsePerson, parseAuthors, termOf, cutoffYear, personStatus, usStatus, judgeBook, overall, cleanGutenberg };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.EltRules = api;
 })(typeof window !== 'undefined' ? window : globalThis);

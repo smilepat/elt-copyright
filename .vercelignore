@@ -4,3 +4,6 @@ STATUS.md
 ROADMAP.md
 records/
 scripts/
+bin/
+lib/
+test/

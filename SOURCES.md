@@ -44,6 +44,21 @@
 - 호주 Attorney-General's Department Duration of copyright: https://www.ag.gov.au/sites/default/files/2025-08/duration-of-copyright-table_1.pdf
 - 호주 National Library of Australia: https://www.library.gov.au/services/copyright-library-collections/how-long-does-copyright-last
 
+## 나라별 보호기간 (아시아, 2026-12-02 추가)
+
+- 중국 저작권법(2020 개정) 제22~23조, NPC 영문판: http://en.npc.gov.cn.cdurl.cn/2020-11/11/c_674691_2.htm
+- 대만 Copyright Act 제30조: https://law.moj.gov.tw/Eng/LawClass/LawAll.aspx?media=print&pcode=J0070017
+- 홍콩 IPD, Duration of copyright: https://www.ip.gov.hk/en/types-of-ip/copyright/duration-of-copyright/index.html
+- 베트남, ICLG Copyright Laws and Regulations 2027: https://iclg.com/practice-areas/copyright-laws-and-regulations/vietnam
+- 싱가포르, Wikipedia List of copyright duration by country (Copyright Act 2021 s.28): https://en.wikipedia.org/wiki/List_of_copyright_duration_by_country
+- 인도 Copyright Act 1957 제22조: https://copyright.gov.in/Copyright_Act_1957/chapter_v.html
+- 태국 Copyright Act B.E. 2537 제19조: https://www.ipthailand.go.th/images/26669/2566/laws/COPYRIGHT%20ACT%20B.E.%202537%20(1994).pdf
+- 필리핀 IPOPHL Copyright Reference Book 2021, Sec. 213: https://ilaw.ipophil.gov.ph/pluginfile.php/150/mod_resource/content/2/Copyright%20Reference%20Book%202021.pdf
+
+## 교재 파이프라인
+
+- smilepat/elt-book-pipeline (비공개): `pipeline/stages.json`, `lib/checks.mjs`, `templates/07-gaps/GAPS.md`, `CLAUDE.md` 를 2026-12-02 에 읽음
+
 ## 아마존 KDP
 
 - KDP, Publishing Public Domain Content: https://kdp.amazon.com/help/topic/G200743940
