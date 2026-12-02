@@ -1,0 +1,44 @@
+{
+  "schema": "elt-copyright.sources/1",
+  "_help": "출처 대장 예시. 자료마다 한 줄씩 적는다. 적는 법은 docs/08-book-verify.md. 밑줄(_)로 시작하는 칸은 설명용이라 검증에 쓰지 않는다.",
+  "book": "classic-reader-demo",
+  "judge_year": 2027,
+  "sell_countries": ["KR", "CN"],
+  "sources": [
+    {
+      "id": "T01", "kind": "text", "where": "Unit 1 지문",
+      "origin": "gutenberg", "pg_id": 1342, "us_copyright": "pd",
+      "_note": "Pride and Prejudice 원문을 쉬운 영어로 고쳐 씀"
+    },
+    {
+      "id": "T02", "kind": "text", "where": "Unit 1 문항·해설",
+      "origin": "own", "creator": "주식회사 커넥트에듀"
+    },
+    {
+      "id": "P01", "kind": "image", "where": "Unit 1 첫 쪽 그림",
+      "origin": "public_domain", "title": "Hugh Thomson 삽화 (1894년판)",
+      "creators": [{ "name": "Thomson, Hugh", "death": 1920 }], "first_pub_year": 1894,
+      "evidence": "https://www.gutenberg.org/ebooks/1342"
+    },
+    {
+      "id": "P02", "kind": "image", "where": "표지 사진",
+      "origin": "licensed", "licensor": "Adobe Stock", "license": "Standard",
+      "commercial": true, "territories": "worldwide",
+      "evidence": "드라이브/교재/라이선스/adobe-123456.pdf"
+    },
+    {
+      "id": "P03", "kind": "image", "where": "Unit 2 그림",
+      "origin": "ai", "tool": "그림 생성 도구 이름", "commercial_use": true,
+      "evidence": "교재 레포 illustration/log/unit02.md (날짜·프롬프트 기록)"
+    },
+    {
+      "id": "P04", "kind": "image", "where": "Unit 3 지도",
+      "origin": "cc", "license": "CC BY 4.0", "attribution": "Map by Example Author, CC BY 4.0",
+      "modified": false, "evidence": "https://example.org/map"
+    },
+    {
+      "id": "A01", "kind": "audio", "where": "Unit 1 음원",
+      "origin": "own", "creator": "주식회사 커넥트에듀 (직접 녹음)"
+    }
+  ]
+}
