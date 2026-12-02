@@ -1,5 +1,13 @@
 # HANDOFF
 
+## 2026-12-02 낮 (Aside) - PR #2 병합, 운영 배포 확인
+
+- 한 일: 사용자 "병합해" 뒤 PR #2 를 main 에 병합. main 18개 파일이 로컬과 같음. 운영 주소 https://elt-copyright.vercel.app/ 가 v0.2 로 바뀌고 테스트 80/80
+- 남은 일: 파이프라인 쪽 PR(안내 / 기계 검사)은 사용자 확인 대기. 다음 후보는 STATUS.md
+- 주의할 점: 12-02 기준 elt-book-pipeline 은 🚦 비어 있음, 열린 PR 1개("Default to mark-free print PDFs", 다른 창 것). STATUS 의 `pc:` 는 DESKTOP-JDF6C5D
+- 지금 가지: main (병합된 가지 `feat/pipeline-link-20261202`, `feat/gutenberg-checker-20261201` 는 남겨 둠)
+- 열린 PR: 없음
+
 ## 2026-12-02 (Aside) - v0.2 파이프라인 연결 준비, PR #2
 
 - 한 일:
