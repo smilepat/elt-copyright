@@ -52,4 +52,4 @@ input[type=text] { padding: 5px 8px; border: 1px solid #cfd4dc; border-radius: 8
 .verdict.check { background: #fff7e6; border-color: #f5d9a8; }
 .verdict.no { background: #fdecea; border-color: #f5c2bd; }
 .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--accent); color: #fff; vertical-align: 1px; }
-tr.nosell td { opacity: .62; }
+tr.row-nosell td { opacity: .62; }

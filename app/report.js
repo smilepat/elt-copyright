@@ -32,7 +32,8 @@
    */
   function buildRecord(input) {
     const b = input.book;
-    const sell = (input.sell && input.sell.length) ? input.sell : ['KR'];
+    // 판매국을 아예 주지 않았을 때만 기본값을 쓴다. 빈 배열(모두 해제)은 그대로 두어 '확인 필요'가 되게 한다.
+    const sell = Array.isArray(input.sell) ? input.sell : ['KR'];
     const js = R.judgeBook(input.people, input.year, { pubYear: input.pubYear, pgCopyright: input.pgCopyright });
     const ov = R.overall(js, sell);
     const countries = {};
@@ -79,6 +80,7 @@
 
   function verdictLine(rec) {
     const v = rec.verdict;
+    if (!rec.sell_countries.length) return '판매할 나라를 고르지 않음';
     const sell = names(rec, rec.sell_countries);
     if (v.status === 'ok') return `판매국(${sell}) 모두 가능`;
     if (v.status === 'likely') return `판매국(${sell}) 가능. 다만 ${names(rec, v.likely)}은(는) 추정이라 판매 전 한 번 더 확인`;
@@ -95,7 +97,7 @@
     L.push(`- 작성일: ${rec.created}`, `- 판단 기준 연도(출간 예정): ${rec.judge_year}`, `- 출처: ${s.url}`,
       `- 언어: ${s.language || ''}`, `- PG 공개일: ${s.pg_issued || ''}`, `- 최초 출판 연도(입력): ${rec.first_pub_year || '미입력'}`,
       `- 미국 저작권 상태: ${rec.us_copyright === 'copyrighted' ? 'Copyrighted' : rec.us_copyright === 'public_domain' ? 'Public domain in the USA' : '미확인'}`,
-      `- 판매할 나라: ${names(rec, rec.sell_countries)}`,
+      `- 판매할 나라: ${names(rec, rec.sell_countries) || '(고르지 않음)'}`,
       `- **종합 판정: ${rec.verdict.status_ko}** (${verdictLine(rec)})`,
       `- 도구: elt-copyright v${rec.tool.version} (도서 목록 ${rec.tool.catalog_built || '?'} 기준), 기록 형식 ${rec.schema}`, '');
     L.push('## 관련 인물', '', '| 사용 | 이름 | 역할 | 생몰(목록) | 사망 연도 직접 입력 |', '| --- | --- | --- | --- | --- |');
@@ -134,6 +136,7 @@
   // 점검표 상태 칸에 무엇을 적을지: 가능이면 정함, 아니면 정하지 말 것
   function gapsAdvice(rec) {
     const v = rec.verdict.status;
+    if (!rec.sell_countries.length) return { state: '(아직 정하지 않음)', note: '판매할 나라를 먼저 고르세요. 나라를 고르지 않으면 판정할 수 없습니다.' };
     if (v === 'ok') return { state: '정함', note: '판매국 모두 가능. 상태 칸에 "정함"을 적고 아래 글을 근거 칸에 붙여 넣으세요.' };
     if (v === 'likely') return { state: '정함', note: '추정이 섞여 있습니다. 추정인 나라를 한 번 더 확인한 뒤 "정함"으로 적으세요.' };
     if (v === 'check') return { state: '(아직 정하지 않음)', note: '확인이 필요한 나라가 있습니다. 사망 연도 등을 보충해 다시 판정한 뒤 적으세요. ★ 항목이라 미룰 수 없습니다.' };

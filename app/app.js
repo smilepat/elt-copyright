@@ -181,7 +181,7 @@
     const codes = CODES.slice().sort((a, b) => (rec.countries[b].sell - rec.countries[a].sell));
     $('#judge tbody').innerHTML = codes.map(c => {
       const j = rec.countries[c];
-      return `<tr class="${j.sell ? 'sell' : 'nosell'}"><td><b>${esc(j.name)}</b>${j.sell ? ' <span class="tag">판매</span>' : ''}${j.cutoff_death_year != null ? `<div class="muted small">기준: ${j.cutoff_death_year}년까지 사망</div>` : ''}</td>
+      return `<tr class="${j.sell ? 'row-sell' : 'row-nosell'}"><td><b>${esc(j.name)}</b>${j.sell ? ' <span class="tag">판매</span>' : ''}${j.cutoff_death_year != null ? `<div class="muted small">기준: ${j.cutoff_death_year}년까지 사망</div>` : ''}</td>
       <td><span class="badge ${R.STATUS[j.status].cls}">${esc(j.status_ko)}</span>${j.free_from ? `<div class="muted small">${j.free_from}년 1월 1일부터 가능</div>` : ''}</td>
       <td class="small">${esc(j.reason)}</td></tr>`;
     }).join('');
