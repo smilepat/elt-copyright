@@ -8,7 +8,7 @@ pc: Aside
 
 ## 🚦 작업 중
 
-(비어 있음)
+- Aside 창 "elt-copyright 파이프라인 연결" : app/, bin/, docs/06·07, README, ROADMAP (가지 feat/pipeline-link-20261202) (12-02 11:00~)
 
 ## 지금 상태
 
