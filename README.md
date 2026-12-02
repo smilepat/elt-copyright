@@ -52,7 +52,7 @@ node bin/check.mjs --help
 
 - **간단히**: `app/index.html`을 브라우저로 열고, 목록을 자동으로 못 읽으면 "목록 파일 직접 열기"에서 `app/data/pg-catalog.json.gz`를 고릅니다.
 - **웹 서버로**: 레포 폴더에서 `npx serve .` 또는 `python -m http.server` 실행 후 `http://localhost:포트/app/` 열기
-- **테스트**: `app/tests.html`을 열면 판정 규칙과 기록 형식 76개를 검사합니다. 터미널 명령은 `node --test` (13개).
+- **테스트**: `app/tests.html`을 열면 판정 규칙과 기록 형식 80개를 검사합니다. 터미널 명령은 `node --test` (13개).
 - **도서 목록 갱신**: `scripts/build-catalog.js` 머리말 참고
 
 ## 문서 목록
