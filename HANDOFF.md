@@ -1,5 +1,20 @@
 # HANDOFF
 
+## 2026-12-02 (Aside) - v0.2 파이프라인 연결 준비, PR #2
+
+- 한 일:
+  - `smilepat/elt-book-pipeline` 을 읽기만 하며 연결 자리를 파악 (고치지 않음). 가장 맞는 자리는 7단계 `07-gaps/GAPS.md` 의 "권리 / 지문 저작권" 줄
+  - PR #2 (`feat/pipeline-link-20261202`): 판매국 8곳 추가(사후 50·60년 나라), 판매국 종합 판정, `app/report.js`(판단 기록 JSON·Markdown·점검표 한 줄), `bin/check.mjs` + `lib/cli.mjs`(터미널 명령), `test/check.test.mjs`, `docs/07-pipeline-link.md`, 주소 매개변수 `?id=&sell=&year=`
+  - Codex 리뷰 1건(판매국 모두 해제 시 한국으로 바뀌던 문제)과 미리보기에서 찾은 화면 깨짐 1건 수정
+- 남은 일: PR #2 병합(사용자 확인 뒤), 파이프라인 쪽 PR 2개(안내 / 기계 검사). STATUS.md "다음 할 일 후보"
+- 주의할 점:
+  - STATUS.md·HANDOFF.md 는 PR #2 에 넣지 않고 main 에서 따로 고침 (충돌 방지)
+  - 이 PC(Aside 샌드박스)에서는 node 가 파일을 바로 못 열어 `node --preserve-symlinks --preserve-symlinks-main <파일>` 로 돌림. 자식 프로세스도 못 띄워서 명령 본체를 함수(`lib/cli.mjs` run)로 빼 테스트함. `node --test` 는 이 PC에서 파일을 못 찾아 `node test/check.test.mjs` 로 직접 돌림 (다른 PC에서는 `node --test` 확인 필요)
+  - 추가한 나라의 옛 법, 사후 출판물 예외는 넣지 않음. 싱가포르 근거는 2차 자료(위키백과)
+  - elt-book-pipeline 은 다른 PC가 자주 쓰는 레포. 고칠 때는 그 레포 STATUS 의 `pc:` 잠금과 🚦 칸 규칙을 따를 것
+- 지금 가지: main (열린 가지 `feat/pipeline-link-20261202`)
+- 열린 PR: #2 https://github.com/smilepat/elt-copyright/pull/2 (미리보기 https://elt-copyright-git-feat-pipelin-38caff-prompt-improvement-dm-pat.vercel.app/)
+
 ## 2026-12-01 저녁 (Aside) - main 병합, Vercel 배포
 
 - 한 일:
