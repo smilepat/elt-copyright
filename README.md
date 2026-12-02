@@ -16,22 +16,43 @@
 | 납본은? | ISBN 유무와 상관없이 발행일부터 30일 안에 국립중앙도서관에 2부. 안 하면 정가 10배 이하 과태료. |
 | 아마존 KDP는? | 무료판이 이미 있으면 새 번역·주석·삽화 10장 이상 중 하나가 있어야 등록 가능. 종이책 ISBN은 KDP가 무료로 줌. |
 
-## Gutenberg 저작권 판단기 (앱, v0.1)
+## Gutenberg 저작권 판단기 (앱, v0.2)
 
-Project Gutenberg 책을 골라 가공 방식을 정하면, 나라별 판정과 해야 할 일을 알려 줍니다.
+바로 쓰기: <https://elt-copyright.vercel.app/>
+
+Project Gutenberg 책을 골라 판매할 나라와 가공 방식을 정하면, 나라별 판정과 해야 할 일을 알려 줍니다.
 
 1. **책 찾기**: Gutenberg 번호나 제목·저자로 찾기 (도서 7만 8천여 권 목록 내장)
-2. **사용할 부분**: 저자·번역자·편집자·삽화가별로 쓸지 고르고, 빈 사망 연도는 직접 입력
-3. **나라별 판정**: 한국·미국·영국·EU·일본·캐나다·호주. 불가면 몇 년부터 가능한지도 표시
+2. **판매할 나라와 사용할 부분**: 판매국을 고르고, 저자·번역자·편집자·삽화가별로 쓸지 고르고, 빈 사망 연도는 직접 입력
+3. **나라별 판정**: 15곳 (한국·미국·영국·EU·일본·캐나다·호주 + 중국·대만·홍콩·베트남·싱가포르·인도·태국·필리핀). 고른 판매국만 모은 종합 판정, 불가면 몇 년부터 가능한지도 표시
 4. **가공 방식별 체크리스트**: 재출판, 주석판, 번역, 축약·개작, 삽화, 지문 발췌, 오디오
 5. **표기 정리 도구**: PG 머리말·꼬리말과 "Gutenberg" 표기 제거
-6. **판단 기록 내보내기**: Markdown으로 내려받아 `records/`에 보관
+6. **판단 기록 내보내기**: 사람용 `.md` 와 기계용 `.json`, 그리고 교재 파이프라인 7단계 점검표에 붙여 넣을 한 줄
+
+주소로 바로 열기: `https://elt-copyright.vercel.app/app/?id=61085&sell=KR,CN&year=2027` (책 번호, 판매국, 출간 예정 연도)
+
+### 터미널 명령
+
+웹 화면 없이 같은 판정과 기록을 만듭니다 (Node 18 이상, 설치할 패키지 없음).
+
+```
+node bin/check.mjs 61085 --sell KR,CN --year 2027          # 판정 보기
+node bin/check.mjs 61085 --sell KR,CN --out rights         # rights/ 에 .md 와 .json 저장
+node bin/check.mjs --search "austen pride"                 # 책 번호 찾기
+node bin/check.mjs --help
+```
+
+종료 코드: 0 판매국 모두 가능(추정 포함) / 1 판매 불가 나라 있음 / 2 확인 필요 / 3 사용법 오류.
+
+### 교재 파이프라인과 연결
+
+`smilepat/elt-book-pipeline` 7단계 점검표의 "권리 / 지문 저작권" 줄에 판단 기록을 근거로 적습니다. 순서와 기록 형식은 [docs/07-pipeline-link.md](docs/07-pipeline-link.md).
 
 ### 앱 실행
 
 - **간단히**: `app/index.html`을 브라우저로 열고, 목록을 자동으로 못 읽으면 "목록 파일 직접 열기"에서 `app/data/pg-catalog.json.gz`를 고릅니다.
 - **웹 서버로**: 레포 폴더에서 `npx serve .` 또는 `python -m http.server` 실행 후 `http://localhost:포트/app/` 열기
-- **규칙 테스트**: `app/tests.html`을 열면 판정 규칙 46개를 검사합니다.
+- **테스트**: `app/tests.html`을 열면 판정 규칙과 기록 형식 76개를 검사합니다. 터미널 명령은 `node --test` (13개).
 - **도서 목록 갱신**: `scripts/build-catalog.js` 머리말 참고
 
 ## 문서 목록
@@ -41,7 +62,8 @@ Project Gutenberg 책을 골라 가공 방식을 정하면, 나라별 판정과 
 - [docs/03-amazon-kdp-public-domain.md](docs/03-amazon-kdp-public-domain.md): 아마존 KDP의 공공 영역 도서 규칙과 ISBN
 - [docs/04-connectedu-recommendations.md](docs/04-connectedu-recommendations.md): 커넥트에듀 적용 제안
 - [docs/05-gutenberg-guide.md](docs/05-gutenberg-guide.md): Project Gutenberg 텍스트 이용 지침 (상표, 머리말·꼬리말, 미국 밖 이용)
-- [docs/06-country-terms.md](docs/06-country-terms.md): 나라별 보호기간 표와 계산법
+- [docs/06-country-terms.md](docs/06-country-terms.md): 나라별 보호기간 표와 계산법 (15곳)
+- [docs/07-pipeline-link.md](docs/07-pipeline-link.md): 교재 파이프라인(elt-book-pipeline)과 연결하기, 판단 기록 형식
 - [ROADMAP.md](ROADMAP.md): 발전 계획 (남의 책 가공 + 내가 쓰는 책)
 - [records/](records/): 책별 판단 기록
 - [SOURCES.md](SOURCES.md): 출처 모음
