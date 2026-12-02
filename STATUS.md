@@ -8,7 +8,7 @@ pc: Aside
 
 ## 🚦 작업 중
 
-(비어 있음)
+- Aside 창 "책 전체 검증 분류기" : lib/verify.mjs, bin/verify.mjs, docs/08, README, ROADMAP (가지 feat/book-verify-20261202) (12-02 14:30~)
 
 ## 지금 상태
 
