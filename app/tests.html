@@ -7,15 +7,23 @@
 <p id="summary"></p>
 <ol id="out"></ol>
 <script src="rules.js"></script>
+<script src="guidance.js"></script>
+<script src="report.js"></script>
 <script>
 (function () {
-  const R = window.EltRules;
+  const R = window.EltRules, Rep = window.EltReport;
+  const BASE7 = ['KR', 'US', 'UK', 'EU', 'JP', 'CA', 'AU'];
   const results = [];
   function eq(name, got, want) { results.push({ name, ok: JSON.stringify(got) === JSON.stringify(want), got, want }); }
   function judge(authors, Y, opts) {
     const people = R.parseAuthors(authors).map(p => ({ ...p, use: p.group === 'core' }));
     const js = R.judgeBook(people, Y, opts || {});
-    const o = {}; js.forEach(j => o[j.code] = j.status); return o;
+    // v0.1 때의 7개 나라만 모아 비교한다 (나라를 더해도 옛 테스트가 그대로 돌게)
+    const o = {}; js.filter(j => BASE7.includes(j.code)).forEach(j => o[j.code] = j.status); return o;
+  }
+  function one(authors, Y, code, opts) {
+    const people = R.parseAuthors(authors).map(p => ({ ...p, use: p.group === 'core' }));
+    return R.judgeBook(people, Y, opts || {}).find(j => j.code === code);
   }
 
   // 기준 연도
@@ -75,6 +83,50 @@
   // 사망 연도 직접 입력
   const ppl = R.parseAuthors('New, Writer, 1900-').map(p => ({ ...p, use: true, deathOverride: 1950 }));
   eq('직접 입력 1950', R.judgeBook(ppl, 2026, {}).find(j => j.code === 'KR').status, 'ok');
+
+  // v0.2: 사후 50년·60년 나라
+  eq('CN 2026 기준 1975', R.cutoffYear('CN', 2026), 1975);
+  eq('IN 2026 기준 1965', R.cutoffYear('IN', 2026), 1965);
+  eq('SG 2026 기준 1955', R.cutoffYear('SG', 2026), 1955);
+  eq('나라 15곳', R.COUNTRIES.length, 15);
+  eq('헤밍웨이 중국 가능', one('Hemingway, Ernest, 1899-1961', 2026, 'CN').status, 'ok');
+  eq('크리스티 중국 불가', one('Christie, Agatha, 1890-1976', 2026, 'CN').status, 'no');
+  eq('크리스티 중국 2027부터', one('Christie, Agatha, 1890-1976', 2026, 'CN').freeFrom, 2027);
+  eq('크리스티 중국 2027 가능', one('Christie, Agatha, 1890-1976', 2027, 'CN').status, 'ok');
+  eq('크리스티 인도 2037부터', one('Christie, Agatha, 1890-1976', 2026, 'IN').freeFrom, 2037);
+  eq('1975 사망 베트남 가능', one('X, Y, 1900-1975', 2026, 'VN').status, 'ok');
+  eq('1976 사망 태국 불가', one('X, Y, 1900-1976', 2026, 'TH').status, 'no');
+  eq('무명 1970 공표 대만 가능', one('Anonymous', 2026, 'TW', { pubYear: 1970 }).status, 'ok');
+  eq('무명 1970 공표 한국 불가', one('Anonymous', 2026, 'KR', { pubYear: 1970 }).status, 'no');
+  eq('무명 1970 공표 베트남 불가(75년)', one('Anonymous', 2026, 'VN', { pubYear: 1970 }).status, 'no');
+  eq('무명 1970 공표 베트남 2046부터', one('Anonymous', 2026, 'VN', { pubYear: 1970 }).freeFrom, 2046);
+  eq('무명 1950 공표 베트남 가능', one('Anonymous', 2026, 'VN', { pubYear: 1950 }).status, 'ok');
+
+  // v0.2: 판매국 종합 판정과 판단 기록
+  function rec(authors, sell, extra) {
+    const people = R.parseAuthors(authors).map(p => ({ ...p, use: p.group === 'core', deathOverride: null }));
+    return Rep.buildRecord(Object.assign({ book: { id: 61085, title: 'In our time', lang: 'en', issued: '2020-01-03' }, people, year: 2026, pubYear: null, pgCopyright: false, sell, processes: ['annotated'], clean: null, catalogBuilt: '2026-12-01', created: '2026-12-02' }, extra || {}));
+  }
+  const r1 = rec('Hemingway, Ernest, 1899-1961', ['KR', 'US', 'CN']);
+  eq('기록 형식 이름', r1.schema, 'elt-copyright.record/1');
+  eq('종합: 한·미·중 가능', r1.verdict.status, 'ok');
+  const r2 = rec('Hemingway, Ernest, 1899-1961', ['KR', 'UK']);
+  eq('종합: 영국 포함 불가', [r2.verdict.status, r2.verdict.blocked], ['no', ['UK']]);
+  eq('기록: 영국 2032', r2.countries.UK.free_from, 2032);
+  eq('기록: 판매국 표시', [r2.countries.KR.sell, r2.countries.JP.sell], [true, false]);
+  const r3 = rec('New, Writer, 1900-', ['KR']);
+  eq('종합: 확인 필요', [r3.verdict.status, r3.verdict.check], ['check', ['KR']]);
+  const r4 = rec('Hemingway, Ernest, 1899-1961', ['KR', 'US'], { pgCopyright: null });
+  eq('종합: 미국 미확인이면 추정', r4.verdict.status, 'likely');
+  eq('파일 이름', Rep.fileBase(r1), 'PG61085_In_our_time');
+  const cell = Rep.gapsCell(r1, 'rights');
+  eq('점검표 칸: 세로선 없음', cell.includes('|'), false);
+  eq('점검표 칸: 파일 경로', cell.includes('rights/PG61085_In_our_time.json'), true);
+  eq('점검표 상태: 가능이면 정함', Rep.gapsAdvice(r1).state, '정함');
+  eq('점검표 상태: 불가면 정함 아님', Rep.gapsAdvice(r2).state === '정함', false);
+  const md = Rep.toMarkdown(r2);
+  eq('마크다운: 종합 판정', md.includes('종합 판정: 불가'), true);
+  eq('JSON 왕복', JSON.parse(JSON.stringify(r2)).verdict.blocked, ['UK']);
 
   // PG 표기 정리
   const sample = 'The Project Gutenberg eBook of Test\nlicense text\n*** START OF THE PROJECT GUTENBERG EBOOK TEST ***\n\nChapter 1\nHello world.\nProduced by Someone at pgdp.net\n*** END OF THE PROJECT GUTENBERG EBOOK TEST ***\nfooter license';

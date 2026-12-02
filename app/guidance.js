@@ -1,5 +1,5 @@
 /*
- * 가공 방식별 지침 (v0.1). 근거 문서: docs/01~03, docs/05-gutenberg-guide.md
+ * 가공 방식별 지침 (v0.2). 근거 문서: docs/01~03, docs/05-gutenberg-guide.md
  */
 (function (global) {
   'use strict';
@@ -68,5 +68,7 @@
       ] }
   ];
 
-  global.EltGuidance = { COMMON, PROCESS };
+  const api = { COMMON, PROCESS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.EltGuidance = api;
 })(typeof window !== 'undefined' ? window : globalThis);

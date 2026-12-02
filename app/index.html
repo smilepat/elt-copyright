@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gutenberg 저작권 판단기 v0.1 | elt-copyright</title>
+<title>Gutenberg 저작권 판단기 v0.2 | elt-copyright</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Gutenberg 저작권 판단기 <small>v0.1</small></h1>
+  <h1>Gutenberg 저작권 판단기 <small>v0.2</small></h1>
   <p class="sub">Project Gutenberg 책을 가져와 가공·판매할 때, 나라별로 써도 되는지와 해야 할 일을 정리합니다.</p>
   <p class="warn">일반 기준에 따른 1차 판단이며 법률 자문이 아닙니다. 크게 출판할 책은 전문가 확인을 받으세요.</p>
 </header>
@@ -44,6 +44,10 @@
         <span id="gutendex-status" class="muted small"></span>
       </label>
     </div>
+    <h3>판매할 나라</h3>
+    <div id="sell" class="sell"></div>
+    <p class="muted small">고른 나라만 모아 3단계에서 종합 판정을 냅니다. 선택은 이 브라우저에 기억됩니다.</p>
+    <h3>사용할 부분</h3>
     <div class="toggles">
       <label><input type="checkbox" id="use-editorial"> PG 텍스트의 서문·주석·편집 내용도 함께 씀</label>
       <label><input type="checkbox" id="use-art"> 원본 삽화·사진도 함께 씀</label>
@@ -57,6 +61,7 @@
 
   <section id="s-judge" class="card hidden">
     <h2>3. 나라별 판정</h2>
+    <div id="verdict"></div>
     <table id="judge" class="tbl">
       <thead><tr><th>나라</th><th>판정</th><th>이유</th></tr></thead>
       <tbody></tbody>
@@ -87,9 +92,19 @@
     <p class="small">출판 근거로 보관하세요. 레포의 <code>records/</code> 폴더에 <code>PG-번호_제목.md</code>로 저장하는 것을 권장합니다.</p>
     <div class="row">
       <button id="btn-copy">복사</button>
-      <button id="btn-download">.md 내려받기</button>
+      <button id="btn-download">.md 내려받기 (사람용)</button>
+      <button id="btn-json">.json 내려받기 (기계용)</button>
     </div>
     <textarea id="report" rows="14" readonly></textarea>
+
+    <h3>교재 파이프라인(elt-book-pipeline)에 넣기</h3>
+    <p class="small">7단계 점검표(<code>07-gaps/GAPS.md</code>)의 <b>권리 / 지문 저작권</b> 줄에 적습니다. 위 두 파일(.md, .json)은 아래 폴더에 넣어 두세요. 자세한 순서는 <code>docs/07-pipeline-link.md</code>.</p>
+    <div class="row">
+      <label class="small">판단 기록을 둘 폴더 <input id="rights-dir" type="text" value="rights" size="18"></label>
+      <button id="btn-copy-gaps">복사</button>
+    </div>
+    <p id="gaps-advice" class="small"></p>
+    <textarea id="gaps-cell" rows="3" readonly></textarea>
   </section>
 </main>
 
@@ -100,6 +115,7 @@
 
 <script src="rules.js"></script>
 <script src="guidance.js"></script>
+<script src="report.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

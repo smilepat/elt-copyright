@@ -1,14 +1,27 @@
-/* Gutenberg 저작권 판단기 화면 로직 (v0.1) */
+/* Gutenberg 저작권 판단기 화면 로직 (v0.2) */
 (function () {
   'use strict';
-  const R = window.EltRules, G = window.EltGuidance;
+  const R = window.EltRules, G = window.EltGuidance, Rep = window.EltReport;
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const params = new URLSearchParams(location.search);
+  const CODES = R.COUNTRIES.map(c => c.code);
+  const SELL_KEY = 'elt-copyright.sell';
+
+  function initialSell() {
+    const fromUrl = (params.get('sell') || '').toUpperCase().split(',').filter(c => CODES.includes(c));
+    if (fromUrl.length) return new Set(fromUrl);
+    try {
+      const saved = JSON.parse(localStorage.getItem(SELL_KEY) || 'null');
+      if (Array.isArray(saved) && saved.some(c => CODES.includes(c))) return new Set(saved.filter(c => CODES.includes(c)));
+    } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
+    return new Set(['KR', 'US']);
+  }
 
   const state = {
     catalog: null, index: null, built: null,
-    book: null, people: [], year: new Date().getFullYear(), pubYear: null,
-    pgCopyright: null, processes: new Set(['annotated']), clean: null
+    book: null, people: [], year: Number(params.get('year')) || new Date().getFullYear(), pubYear: null,
+    pgCopyright: null, processes: new Set(['annotated']), clean: null, sell: initialSell(), record: null
   };
 
   // ---------- 도서 목록 불러오기 ----------
@@ -25,25 +38,22 @@
   }
 
   async function useCatalogBuffer(buf) {
-    const st = $('#catalog-status');
-    {
-      let text;
-      if (buf[0] === 0x1f && buf[1] === 0x8b) {
-        const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-        text = await new Response(ds).text();
-      } else {
-        text = new TextDecoder().decode(buf); // 서버가 이미 풀어 준 경우
-      }
-      const data = JSON.parse(text);
-      state.catalog = data.books;
-      state.built = data.built;
-      state.index = data.books.map(b => (b[1] + ' ' + b[4]).toLowerCase());
-      st.textContent = `도서 ${data.count.toLocaleString()}권 목록 준비됨 (${data.built} 기준). 번호나 제목·저자로 찾으세요.`;
-      $('#catalog-built').textContent = data.built;
-      $('#catalog-pick').classList.add('hidden');
-      const qp = new URLSearchParams(location.search).get('id');
-      if (qp) { $('#q').value = qp; search(); }
+    let text;
+    if (buf[0] === 0x1f && buf[1] === 0x8b) {
+      const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+      text = await new Response(ds).text();
+    } else {
+      text = new TextDecoder().decode(buf); // 서버가 이미 풀어 준 경우
     }
+    const data = JSON.parse(text);
+    state.catalog = data.books;
+    state.built = data.built;
+    state.index = data.books.map(b => (b[1] + ' ' + b[4]).toLowerCase());
+    $('#catalog-status').textContent = `도서 ${data.count.toLocaleString()}권 목록 준비됨 (${data.built} 기준). 번호나 제목·저자로 찾으세요.`;
+    $('#catalog-built').textContent = data.built;
+    $('#catalog-pick').classList.add('hidden');
+    const qp = params.get('id');
+    if (qp) { $('#q').value = qp; search(); }
   }
 
   // ---------- 검색 ----------
@@ -120,6 +130,12 @@
     }
   }
 
+  function renderSell() {
+    const groups = [['주요 시장', c => !c.region], ['아시아', c => c.region === 'asia']];
+    $('#sell').innerHTML = groups.map(([label, f]) => `<div class="sell-group"><span class="muted small">${label}</span> ` +
+      R.COUNTRIES.filter(f).map(c => `<label><input type="checkbox" value="${c.code}" ${state.sell.has(c.code) ? 'checked' : ''}> ${esc(c.name)}</label>`).join(' ') + '</div>').join('');
+  }
+
   function renderPeople() {
     const tb = $('#people tbody');
     tb.innerHTML = '';
@@ -148,24 +164,37 @@
   }
 
   // ---------- 판정 ----------
-  function currentJudgement() {
-    return R.judgeBook(state.people, state.year, { pubYear: state.pubYear, pgCopyright: state.pgCopyright });
+  function currentRecord() {
+    return Rep.buildRecord({
+      book: state.book, people: state.people, year: state.year, pubYear: state.pubYear, pgCopyright: state.pgCopyright,
+      sell: CODES.filter(c => state.sell.has(c)), processes: G.PROCESS.filter(p => state.processes.has(p.id)).map(p => p.id),
+      clean: state.clean, catalogBuilt: state.built
+    });
   }
 
-  function renderJudge(js) {
-    const tb = $('#judge tbody');
-    tb.innerHTML = js.map(j => `
-      <tr><td><b>${esc(j.name)}</b>${j.cutoff != null ? `<div class="muted small">기준: ${j.cutoff}년까지 사망</div>` : ''}</td>
-      <td><span class="badge ${R.STATUS[j.status].cls}">${R.STATUS[j.status].ko}</span>${j.freeFrom ? `<div class="muted small">${j.freeFrom}년 1월 1일부터 가능</div>` : ''}</td>
-      <td class="small">${esc(j.reason)}</td></tr>`).join('');
+  function renderJudge(rec) {
+    const v = rec.verdict;
+    const cls = R.STATUS[v.status].cls;
+    $('#verdict').innerHTML = state.sell.size
+      ? `<div class="verdict ${cls}"><span class="badge ${cls}">${esc(v.status_ko)}</span> ${esc(Rep.verdictLine(rec))}</div>`
+      : '<div class="verdict check">판매할 나라를 2단계에서 하나 이상 고르세요.</div>';
+    const codes = CODES.slice().sort((a, b) => (rec.countries[b].sell - rec.countries[a].sell));
+    $('#judge tbody').innerHTML = codes.map(c => {
+      const j = rec.countries[c];
+      return `<tr class="${j.sell ? 'sell' : 'nosell'}"><td><b>${esc(j.name)}</b>${j.sell ? ' <span class="tag">판매</span>' : ''}${j.cutoff_death_year != null ? `<div class="muted small">기준: ${j.cutoff_death_year}년까지 사망</div>` : ''}</td>
+      <td><span class="badge ${R.STATUS[j.status].cls}">${esc(j.status_ko)}</span>${j.free_from ? `<div class="muted small">${j.free_from}년 1월 1일부터 가능</div>` : ''}</td>
+      <td class="small">${esc(j.reason)}</td></tr>`;
+    }).join('');
   }
 
-  function renderGuidance(js) {
-    const okCountries = js.filter(j => j.status === 'ok' || j.status === 'likely').map(j => j.name);
-    const noCountries = js.filter(j => j.status === 'no').map(j => j.name);
+  function renderGuidance(rec) {
+    const v = rec.verdict;
+    const nm = codes => codes.map(c => rec.countries[c].name).join(', ');
     let html = '';
-    if (noCountries.length) html += `<div class="callout"><b>불가 나라:</b> ${esc(noCountries.join(', '))}. 이 나라들에는 팔지 말거나, 권리자 허락을 받아야 합니다.</div>`;
-    if (okCountries.length) html += `<div class="callout info"><b>판매 가능(추정 포함):</b> ${esc(okCountries.join(', '))}. "추정"은 판매 전 한 번 더 확인하세요.</div>`;
+    if (v.blocked.length) html += `<div class="callout"><b>판매 불가:</b> ${esc(nm(v.blocked))}. 이 나라들에는 팔지 말거나, 권리자 허락을 받아야 합니다.</div>`;
+    if (v.check.length) html += `<div class="callout"><b>확인 필요:</b> ${esc(nm(v.check))}. 2단계에서 사망 연도 등을 보충하세요.</div>`;
+    const good = v.ok.concat(v.likely);
+    if (good.length) html += `<div class="callout info"><b>판매 가능(추정 포함):</b> ${esc(nm(good))}. "추정"은 판매 전 한 번 더 확인하세요.</div>`;
     for (const p of G.PROCESS) {
       if (!state.processes.has(p.id)) continue;
       html += `<div class="guide"><h3>${esc(p.label)}</h3><ul>${p.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
@@ -174,37 +203,20 @@
     $('#guidance').innerHTML = html;
   }
 
-  function buildReport(js) {
-    const b = state.book; if (!b) return '';
-    const today = new Date().toISOString().slice(0, 10);
-    const lines = [];
-    lines.push(`# 저작권 판단 기록: ${b.title} (Gutenberg #${b.id})`, '');
-    lines.push(`- 작성일: ${today}`, `- 판단 기준 연도(출간 예정): ${state.year}`, `- 출처: https://www.gutenberg.org/ebooks/${b.id}`,
-      `- 언어: ${b.lang}`, `- PG 공개일: ${b.issued}`, `- 최초 출판 연도(입력): ${state.pubYear || '미입력'}`,
-      `- 미국 저작권 상태: ${state.pgCopyright === true ? 'Copyrighted' : state.pgCopyright === false ? 'Public domain in the USA' : '미확인'}`,
-      `- 도구: elt-copyright Gutenberg 판단기 v0.1 (도서 목록 ${state.built} 기준)`, '');
-    lines.push('## 관련 인물', '', '| 사용 | 이름 | 역할 | 생몰(목록) | 사망 연도 직접 입력 |', '| --- | --- | --- | --- | --- |');
-    for (const p of state.people) lines.push(`| ${p.use ? 'O' : '-'} | ${p.name} | ${p.roleKo} | ${p.yearsRaw || '없음'} | ${p.deathOverride != null ? p.deathOverride : ''} |`);
-    lines.push('', '## 나라별 판정', '', '| 나라 | 판정 | 이유 |', '| --- | --- | --- |');
-    for (const j of js) lines.push(`| ${j.name} | ${R.STATUS[j.status].ko}${j.freeFrom ? ` (${j.freeFrom}년부터)` : ''} | ${j.reason.replace(/\|/g, '/')} |`);
-    lines.push('', '## 가공 방식', '');
-    for (const p of G.PROCESS) if (state.processes.has(p.id)) lines.push(`- ${p.label}`);
-    lines.push('', '## 출판 전 체크', '');
-    for (const p of G.PROCESS) if (state.processes.has(p.id)) for (const i of p.items) lines.push(`- [ ] ${i}`);
-    for (const i of G.COMMON.items) lines.push(`- [ ] ${i}`);
-    if (state.clean) {
-      lines.push('', '## PG 표기 정리 결과', '', `- 머리말 제거: ${state.clean.removedHeader ? '예' : '아니오'}`, `- 꼬리말 제거: ${state.clean.removedFooter ? '예' : '아니오'}`, `- 남은 "Gutenberg" 언급: ${state.clean.remaining}회`);
-    }
-    lines.push('', '> 일반 기준에 따른 1차 판단이며 법률 자문이 아닙니다.');
-    return lines.join('\n');
+  function renderPipeline(rec) {
+    const adv = Rep.gapsAdvice(rec);
+    $('#gaps-advice').innerHTML = `상태 칸: <b>${esc(adv.state)}</b>. ${esc(adv.note)}`;
+    $('#gaps-cell').value = Rep.gapsCell(rec, $('#rights-dir').value.trim());
   }
 
   function renderAll() {
     if (!state.book) return;
-    const js = currentJudgement();
-    renderJudge(js);
-    renderGuidance(js);
-    $('#report').value = buildReport(js);
+    const rec = currentRecord();
+    state.record = rec;
+    renderJudge(rec);
+    renderGuidance(rec);
+    $('#report').value = Rep.toMarkdown(rec);
+    renderPipeline(rec);
   }
 
   // ---------- 정리 도구 ----------
@@ -222,12 +234,31 @@
     renderAll();
   }
 
+  function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+  }
+
+  async function copyFrom(sel, btn, label) {
+    await navigator.clipboard.writeText($(sel).value);
+    $(btn).textContent = '복사됨';
+    setTimeout(() => { $(btn).textContent = label; }, 1500);
+  }
+
   // ---------- 이벤트 ----------
   function init() {
     $('#year').value = state.year;
+    renderSell();
     $('#rules-list').innerHTML = R.COUNTRIES.map(c => `<li><b>${esc(c.name)}</b>: ${esc(c.rule)}</li>`).join('');
     $('#process-opts').innerHTML = G.PROCESS.map(p => `<label><input type="checkbox" value="${p.id}" ${state.processes.has(p.id) ? 'checked' : ''}> ${esc(p.label)}</label>`).join('');
     $('#process-opts').addEventListener('change', e => { if (e.target.checked) state.processes.add(e.target.value); else state.processes.delete(e.target.value); renderAll(); });
+    $('#sell').addEventListener('change', e => {
+      if (e.target.checked) state.sell.add(e.target.value); else state.sell.delete(e.target.value);
+      try { localStorage.setItem(SELL_KEY, JSON.stringify([...state.sell])); } catch (err) { /* 무시 */ }
+      renderAll();
+    });
     $('#btn-search').addEventListener('click', search);
     $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
     $('#year').addEventListener('input', e => { state.year = Number(e.target.value) || new Date().getFullYear(); renderAll(); });
@@ -242,15 +273,11 @@
       catch (err) { $('#catalog-status').textContent = '목록 파일을 읽지 못했습니다: ' + err.message; }
     });
     $('#txtfile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { $('#rawtext').value = await f.text(); runClean(); } });
-    $('#btn-copy').addEventListener('click', async () => { await navigator.clipboard.writeText($('#report').value); $('#btn-copy').textContent = '복사됨'; setTimeout(() => $('#btn-copy').textContent = '복사', 1500); });
-    $('#btn-download').addEventListener('click', () => {
-      if (!state.book) return;
-      const safe = state.book.title.replace(/[^\w가-힣]+/g, '_').slice(0, 40);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([$('#report').value], { type: 'text/markdown;charset=utf-8' }));
-      a.download = `PG${state.book.id}_${safe}.md`;
-      a.click();
-    });
+    $('#btn-copy').addEventListener('click', () => copyFrom('#report', '#btn-copy', '복사'));
+    $('#btn-download').addEventListener('click', () => { if (state.record) download(Rep.fileBase(state.record) + '.md', $('#report').value, 'text/markdown;charset=utf-8'); });
+    $('#btn-json').addEventListener('click', () => { if (state.record) download(Rep.fileBase(state.record) + '.json', JSON.stringify(state.record, null, 2) + '\n', 'application/json;charset=utf-8'); });
+    $('#btn-copy-gaps').addEventListener('click', () => copyFrom('#gaps-cell', '#btn-copy-gaps', '복사'));
+    $('#rights-dir').addEventListener('input', () => { if (state.record) renderPipeline(state.record); });
     loadCatalog();
   }
   init();
