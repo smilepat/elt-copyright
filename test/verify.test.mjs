@@ -62,6 +62,14 @@ test('미국은 출판 연도로 센다', () => {
   assert.equal(usByPubYear(1980, [{ death: 1990 }], 2026).status, 'no');
   assert.equal(usByPubYear(1980, [{}], 2026).status, 'check');
   assert.equal(usByPubYear(null, [], 2026).status, 'check');
+  // 숫자가 아닌 값은 가능으로 흘러가지 않는다
+  assert.equal(usByPubYear('unknown', [{ death: 1900 }], 2026).status, 'check');
+  assert.doesNotMatch(usByPubYear('unknown', [{ death: 1900 }], 2026).reason, /NaN/);
+  assert.equal(usByPubYear(1980, [{ death: 'unknown' }], 2026).status, 'check');
+  assert.equal(usByPubYear(1899.5, [], 2026).status, 'check');
+  const odd = { origin: 'public_domain', creators: [{ name: 'X', death: 1900 }], first_pub_year: 'unknown', evidence: 'x' };
+  assert.equal(st(odd, 'US'), 'check');
+  assert.equal(st(odd, 'KR'), 'ok');   // 한국은 사망 연도로 판단
 });
 
 test('허락·구매한 것: 지역, 상업 이용, 기한, 증빙', () => {
@@ -73,6 +81,7 @@ test('허락·구매한 것: 지역, 상업 이용, 기한, 증빙', () => {
   assert.equal(st({ ...ok, territories: ['KR'] }, 'CN'), 'no');
   assert.equal(st({ ...ok, expires: '2025-12-31' }), 'no');
   assert.equal(st({ ...ok, expires: '2030-12-31' }), 'ok');
+  assert.equal(st({ ...ok, expires: 'soon' }), 'check');
   assert.equal(st({ ...ok, evidence: '' }), 'check');
 });
 
@@ -87,6 +96,16 @@ test('크리에이티브 커먼즈: 비영리·변경 금지·출처 표시', ()
   assert.equal(st({ ...base, license: 'CC BY-ND 4.0', attribution: 'by A', modified: false }), 'ok');
   assert.equal(st({ ...base, license: 'CC BY-SA 4.0', attribution: 'by A' }), 'likely');
   assert.equal(st({ ...base, license: 'some license' }), 'check');
+  // "CC" 만 적거나 모르는 낱말이 섞이면 출처 표시가 있어도 가능으로 올리지 않는다
+  assert.equal(st({ ...base, license: 'CC', attribution: 'by A' }), 'check');
+  assert.equal(st({ ...base, license: 'CC BY-XX 4.0', attribution: 'by A' }), 'check');
+  assert.equal(st({ ...base, license: 'Standard license by vendor', attribution: 'by A' }), 'check');
+  assert.equal(st({ ...base, license: 'CC BY', attribution: 'by A' }), 'ok');
+  assert.equal(st({ ...base, license: 'cc by-sa 3.0 unported', attribution: 'by A' }), 'likely');
+  assert.equal(st({ ...base, license: 'CC BY 4.0 International', attribution: 'by A' }), 'ok');
+  assert.equal(st({ ...base, license: 'CC0 1.0' }), 'ok');
+  assert.equal(st({ ...base, license: 'Public Domain Mark 1.0' }), 'ok');
+  assert.equal(st({ ...base, license: 'CC BY-NC-SA 4.0', attribution: 'by A' }), 'no');
   assert.equal(st({ ...base }), 'check');
 });
 
